@@ -116,3 +116,24 @@
   new MutationObserver(decorateCards).observe(modes, {childList:true});
   new MutationObserver(decorateStage).observe(stage, {childList:true});
 })();
+
+// Use the skills in the current catalogue for grouped game subtopics.
+// Capture each skill list before the player chooses a topic or level.
+(() => {
+  if (!document.getElementById('arRoot') || typeof DG === 'undefined') return;
+  for (const course of DG.COURSES) {
+    const book = DG.BOOK[course.n];
+    if (!book) continue;
+    for (const [topic, subtopics] of Object.entries(course.D)) {
+      for (const name of Object.keys(subtopics)) {
+        if (typeof subtopics[name] === 'function') continue;
+        const skills = (book[topic]?.[name] || []).filter(skill => typeof skill.gen === 'function');
+        if (!skills.length) continue;
+        subtopics[name] = level => {
+          const skill = skills[Math.floor(Math.random() * skills.length)];
+          return skill.gen(level);
+        };
+      }
+    }
+  }
+})();
